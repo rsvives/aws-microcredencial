@@ -8,6 +8,12 @@ const dynamoClient = new DynamoDBClient({});
 const dynamo = DynamoDBDocumentClient.from(dynamoClient);
 const tableName = "UO209755-orders";
 
+const CORS_HEADERS = {
+    'Access-Control-Allow-Origin': 'https://taller-aws-uo209755.s3.eu-north-1.amazonaws.com',
+    'Access-Control-Allow-Headers': 'Content-Type,Authorization',
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+};
+
 export const handler = async (event, context) => {
     console.log(event, event.Records)
 
@@ -39,6 +45,10 @@ export const handler = async (event, context) => {
 
     const response = {
         statusCode: 200,
+        headers: {
+            'Content-Type': 'application/json',
+            ...CORS_HEADERS,
+        },
         body: JSON.stringify({ message: "order processed", order: processedOrder }),
     };
     return response;

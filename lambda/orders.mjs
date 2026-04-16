@@ -9,6 +9,12 @@ import {
 } from "@aws-sdk/lib-dynamodb";
 import crypto from 'node:crypto';
 
+const CORS_HEADERS = {
+    'Access-Control-Allow-Origin': 'https://taller-aws-uo209755.s3.eu-north-1.amazonaws.com/',
+    'Access-Control-Allow-Headers': 'Content-Type,Authorization',
+    'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
+};
+
 const eventbridge = new EventBridgeClient({});
 
 const dynamoClient = new DynamoDBClient({});
@@ -26,6 +32,10 @@ export const handler = async (event, context) => {
         if (!orderId) {
             return {
                 statusCode: 422,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...CORS_HEADERS,
+                },
                 body: JSON.stringify({ message: "orderId missing" })
             }
         }
@@ -41,6 +51,10 @@ export const handler = async (event, context) => {
         if (!data) {
             return {
                 statusCode: 404,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...CORS_HEADERS,
+                },
                 body: JSON.stringify({ message: "Order not found" })
             }
         }
@@ -48,6 +62,10 @@ export const handler = async (event, context) => {
 
         const response = {
             statusCode: 200,
+            headers: {
+                'Content-Type': 'application/json',
+                ...CORS_HEADERS,
+            },
             body: JSON.stringify({ message: "retrieving order details", order: savedOrder }),
         };
         return response;
@@ -55,17 +73,21 @@ export const handler = async (event, context) => {
 
     if (routeKey === "POST /orders") {
 
-        const { address, price, products } = JSON.parse(event.body)
+        const { username, price, products } = JSON.parse(event.body)
 
-        if (!address || !price) {
+        if (!username || !price) {
             return {
                 statusCode: 422,
-                body: JSON.stringify({ error: "Unable to create order", message: "Address or price missing" })
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...CORS_HEADERS,
+                },
+                body: JSON.stringify({ error: "Unable to create order", message: "username or price missing" })
             }
         }
         const order = {
             Id: crypto.randomUUID(),
-            address,
+            username,
             price,
             orderStatus: 'created'
         }
@@ -80,6 +102,10 @@ export const handler = async (event, context) => {
         if (!savedOrder) {
             return {
                 statusCode: 500,
+                headers: {
+                    'Content-Type': 'application/json',
+                    ...CORS_HEADERS,
+                },
                 body: JSON.stringify({ message: "Error saving order" })
             }
         }
@@ -104,6 +130,10 @@ export const handler = async (event, context) => {
 
         const response = {
             statusCode: 200,
+            headers: {
+                'Content-Type': 'application/json',
+                ...CORS_HEADERS,
+            },
             body: JSON.stringify({ message: 'order created', order, event: eventResponse }),
 
         };
@@ -113,6 +143,10 @@ export const handler = async (event, context) => {
 
     return {
         statusCode: 404,
+        headers: {
+            'Content-Type': 'application/json',
+            ...CORS_HEADERS,
+        },
         body: JSON.stringify({ message: 'unknown endpoint' }),
     };
 
